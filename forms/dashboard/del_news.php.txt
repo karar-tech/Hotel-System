@@ -1,0 +1,11 @@
+<?php
+require_once('../config.php');
+$v=$_GET['val'];
+$sql="delete from news where nwes_id = $v";
+$exe=mysqli_query($conn,$sql);
+if(!$exe){
+    echo "Delete Error" . mysqli_error($conn);
+}
+header("location:news.php");
+mysqli_close($conn);
+?>

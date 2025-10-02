@@ -1,0 +1,185 @@
+لإنشاء مخططات `dashboard` تعرض بيانات الغرف المحجوزة وعدد الغرف الإجمالي، يمكننا استخدام مكتبة مثل **Chart.js** لعرض المخططات. سأقوم بإنشاء مخطط دائري (Pie Chart) يعرض نسبة الغرف المحجوزة إلى إجمالي عدد الغرف.
+
+---
+
+### الخطوات:
+1. **استخراج البيانات من قاعدة البيانات**:
+   - استعلام لعدد الغرف المحجوزة.
+   - استعلام لإجمالي عدد الغرف.
+
+2. **عرض البيانات باستخدام Chart.js**:
+   - إنشاء مخطط دائري يعرض نسبة الغرف المحجوزة إلى إجمالي عدد الغرف.
+
+---
+
+### 1. استخراج البيانات من قاعدة البيانات:
+
+#### استعلام لعدد الغرف المحجوزة:
+```sql
+SELECT COUNT(*) AS booked_rooms 
+FROM `booking` 
+WHERE `check_in` <= CURDATE() AND `check_out` >= CURDATE();
+```
+
+#### استعلام لإجمالي عدد الغرف:
+```sql
+SELECT COUNT(*) AS total_rooms 
+FROM `room` 
+WHERE `deleteStatus` = 0; -- الغرف غير المحذوفة
+```
+
+---
+
+### 2. عرض البيانات باستخدام Chart.js:
+
+#### ملف `dashboard.php`:
+
+```php
+<?php
+session_start();
+require_once('config.php'); // ملف الإعدادات
+
+// استعلام لعدد الغرف المحجوزة
+$sql_booked = "SELECT COUNT(*) AS booked_rooms 
+               FROM `booking` 
+               WHERE `check_in` <= CURDATE() AND `check_out` >= CURDATE()";
+$result_booked = mysqli_query($conn, $sql_booked);
+$row_booked = mysqli_fetch_assoc($result_booked);
+$booked_rooms = $row_booked['booked_rooms'];
+
+// استعلام لإجمالي عدد الغرف
+$sql_total = "SELECT COUNT(*) AS total_rooms 
+              FROM `room` 
+              WHERE `deleteStatus` = 0";
+$result_total = mysqli_query($conn, $sql_total);
+$row_total = mysqli_fetch_assoc($result_total);
+$total_rooms = $row_total['total_rooms'];
+
+// حساب الغرف المتاحة
+$available_rooms = $total_rooms - $booked_rooms;
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+
+        .chart-container {
+            width: 50%;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+
+<body>
+    <h1 class="text-center">Dashboard</h1>
+
+    <div class="chart-container">
+        <canvas id="roomPieChart"></canvas>
+    </div>
+
+    <script>
+        // بيانات المخطط
+        const data = {
+            labels: ['Booked Rooms', 'Available Rooms'],
+            datasets: [{
+                label: 'Rooms Status',
+                data: [<?php echo $booked_rooms; ?>, <?php echo $available_rooms; ?>],
+                backgroundColor: [
+                    'rgba(255, 99, 132, 0.7)', // لون الغرف المحجوزة
+                    'rgba(54, 162, 235, 0.7)'  // لون الغرف المتاحة
+                ],
+                borderColor: [
+                    'rgba(255, 99, 132, 1)',
+                    'rgba(54, 162, 235, 1)'
+                ],
+                borderWidth: 1
+            }]
+        };
+
+        // إعدادات المخطط
+        const config = {
+            type: 'pie',
+            data: data,
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    title: {
+                        display: true,
+                        text: 'Room Booking Status'
+                    }
+                }
+            },
+        };
+
+        // إنشاء المخطط
+        const roomPieChart = new Chart(
+            document.getElementById('roomPieChart'),
+            config
+        );
+    </script>
+</body>
+
+</html>
+```
+
+---
+
+### شرح الكود:
+
+1. **استخراج البيانات**:
+   - يتم استخراج عدد الغرف المحجوزة باستعلام SQL.
+   - يتم استخراج إجمالي عدد الغرف باستعلام SQL آخر.
+   - يتم حساب الغرف المتاحة عن طريق طرح عدد الغرف المحجوزة من إجمالي عدد الغرف.
+
+2. **عرض البيانات باستخدام Chart.js**:
+   - يتم استخدام مكتبة **Chart.js** لعرض مخطط دائري.
+   - يتم تمرير البيانات (`booked_rooms` و `available_rooms`) إلى المخطط.
+   - يتم تخصيص ألوان المخطط وإضافة عنوان ووسيلة إيضاح.
+
+---
+
+### النتيجة:
+- سيتم عرض مخطط دائري يعرض نسبة الغرف المحجوزة إلى الغرف المتاحة.
+- المخطط سيكون تفاعليًا وسهل القراءة.
+
+---
+
+### مثال للبيانات:
+إذا كان لديك:
+- إجمالي عدد الغرف: `100`
+- عدد الغرف المحجوزة: `60`
+- عدد الغرف المتاحة: `40`
+
+سيظهر المخطط كالتالي:
+- **Booked Rooms**: 60% (باللون الأحمر)
+- **Available Rooms**: 40% (باللون الأزرق)
+
+---
+
+### نصائح إضافية:
+1. **إضافة المزيد من المخططات**:
+   - يمكنك إضافة مخططات أخرى مثل مخطط شريطي (Bar Chart) لعرض عدد الحجوزات حسب الشهر.
+   - أو مخطط خطي (Line Chart) لعرض الإيرادات الشهرية.
+
+2. **تحسين الأداء**:
+   - إذا كانت قاعدة البيانات كبيرة، يمكنك استخدام الفهارس (Indexes) لتحسين أداء الاستعلامات.
+
+3. **تصميم واجهة المستخدم**:
+   - يمكنك استخدام إطار عمل مثل **Bootstrap** لتحسين تصميم واجهة المستخدم.
+
+---
+
+إذا كنت بحاجة إلى مزيد من التفاصيل أو المساعدة، فلا تتردد في السؤال! 😊
