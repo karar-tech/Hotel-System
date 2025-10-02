@@ -1,0 +1,17 @@
+.profile-container {
+    text-align: center;
+    margin-top: 50px;
+}
+
+.profile-image {
+    width: 150px;
+    /* عرض الصورة */
+    height: 150px;
+    /* ارتفاع الصورة */
+    border-radius: 50%;
+    /* لجعل الصورة دائرية */
+    border: 3px solid #007bff;
+    /* إطار للصورة */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    /* ظل للصورة */
+}

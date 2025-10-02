@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>قوة كلمة المرور</title>
+    <style>
+        #passwordInput {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 2px solid #ccc;
+            border-radius: 5px;
+        }
+        .weak {
+            border-color: red;
+        }
+        .medium {
+            border-color: orange;
+        }
+        .strong {
+            border-color: green;
+        }
+        #strengthMessage {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+    </style>
+    <script>
+        function evaluatePasswordStrength(password) {
+            let strength = 0;
+            if (password.length >= 8) strength++;
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[a-z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[@$!%*?&]/.test(password)) strength++;
+            return strength;
+        }
+
+        function updatePasswordInputStyle(event) {
+            const password = event.target.value;
+            const strength = evaluatePasswordStrength(password);
+            const inputField = event.target;
+            const message = document.getElementById('passworform');
+
+            // Reset classes
+            inputField.classList.remove('weak', 'medium', 'strong');
+
+            if (strength <= 2) {
+                inputField.classList.add('weak');
+               // message.textContent = 'قوة كلمة المرور: ضعيفة';
+                message.style.color = 'red';
+            } else if (strength === 3) {
+                inputField.classList.add('medium');
+              //  message.textContent = 'قوة كلمة المرور: متوسطة';
+                message.style.color = 'orange';
+            } else if (strength >= 4) {
+                inputField.classList.add('strong');
+              //  message.textContent = 'قوة كلمة المرور: قوية';
+                message.style.color = 'green';
+            } else {
+                message.textContent = '';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const passwordInput = document.getElementById('passwordInput');
+            passwordInput.addEventListener('input', updatePasswordInputStyle);
+        });
+    </script>
+</head>
+<body>
+    <form id="passworform">
+        <label for="passwordInput" id="passwordInput1">أدخل كلمة المرور:</label>
+        <input type="password" id="passwordInput" dir="auto">
+        <div id="strengthMessage"></div>
+    </form>
+</body>
+</html>

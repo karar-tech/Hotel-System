@@ -1,0 +1,67 @@
+.custom-select {
+    position: relative;
+    width: 300px;
+}
+
+.selected-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    /* padding: 10px; */
+    font-size: 16px;
+    background-color: #fff;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.selected-item img {
+    width: 20px;
+    height: 14px;
+    margin-left: 8px;
+}
+
+.alaa {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background-color: #fff;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    display: none;
+    z-index: 10;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.alaa .option {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    cursor: pointer;
+    transition: background-color 0.2s ease-in-out;
+}
+
+.alaa .option:hover {
+    background-color: #f0f0f0;
+}
+
+.alaa .option img {
+    width: 20px;
+    height: 14px;
+    margin-left: 8px;
+}
+
+.alaa .option span {
+    flex-grow: 1;
+}
+
+.arrow {
+    transition: transform 0.3s ease;
+}
+
+.arrow.open {
+    transform: rotate(180deg);
+}

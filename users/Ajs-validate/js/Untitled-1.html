@@ -1,0 +1,19 @@
+<input type="file" id="fileInput">
+<button onclick="validateFile()">Upload</button>
+
+
+
+<script>
+function validateFile() {
+    var fileInput = document.getElementById('fileInput').value;
+   // var filePath = fileInput.value;
+    var allowedExtensions = /(\.jpeg|\.jpg|\.bmp|\.gif|\.png|\.svg)$/is.test(fileInput);
+    if (allowedExtensions == false) {
+        alert('Please upload a file with one of the following extensions: JPEG, BMP, GIF, PNG, SVG.');
+        fileInput.value = '';
+        return false;
+    } else {
+        alert('File is valid!');
+    }
+}
+</script>
